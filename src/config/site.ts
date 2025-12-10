@@ -8,7 +8,7 @@ const siteConfig: SiteConfig = {
     en: 'Caleb Calfulaf',
   },
   description: {
-    en: 'Software Developer Jr Ingeniero en informática, UTEM',
+    en: 'Caleb Calfulaf',
   },
 
   // Author information
@@ -19,7 +19,7 @@ const siteConfig: SiteConfig = {
     email: 'demo@morethan-log.com',
     avatar: '/img/cv_perfil.jpeg',
     bio: {
-      en: 'Full-stack developer passionate about creating beautiful and functional web applications. Building with Astro, React, and modern web technologies.',
+      en: 'Actualmente estoy en mi último semestre de Ingeniería en Informática en la Universidad Tecnológica Metropolitana (UTEM) y trabajo como Software Developer Jr en HF Solutions, enfocado principalmente en Flutter, desarrollo web e integración de servicios.',
     },
   },
 

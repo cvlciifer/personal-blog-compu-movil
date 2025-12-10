@@ -1,0 +1,1368 @@
+---
+import Layout from './Layout.astro';
+import ProfileCard from '@components/layout/ProfileCard.astro';
+import ContactLinks from '@components/layout/ContactLinks.astro';
+import FooterCopy from '@components/layout/FooterCopy.astro';
+import siteConfig from '@config/site';
+import {
+  type PostEntry,
+  getPostCategory,
+  getPostImage,
+  getPageByTranslationKey,
+  getPagePermalink,
+} from '@lib/content';
+import { DEFAULT_LOCALE } from '@lib/language';
+import { formatDate } from '@lib/format';
+import {
+  getLangFromUrl,
+  useTranslations,
+  useTranslatedPath,
+} from '@i18n/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  posts: PostEntry[];
+}
+
+const {
+  title,
+  description,
+  keywords,
+  posts,
+} = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const contactLinks = (() => {
+  const links: Array<{ id?: string; name: string; url: string; icon?: string; iconSvg?: string }> = [];
+
+  const resolveRecordValue = (record: Record<string, string> | undefined): string | null => {
+    if (!record) {
+      return null;
+    }
+
+    return (
+      record[lang] ??
+      record[DEFAULT_LOCALE] ??
+      record[siteConfig.defaultLanguage] ??
+      Object.values(record).find((value) => Boolean(value)) ??
+      null
+    );
+  };
+
+  const resolveUrl = (value: string | Record<string, string>): string | null => {
+    if (typeof value === 'string') {
+      return value;
+    }
+    return resolveRecordValue(value);
+  };
+
+  (siteConfig.contactLinks ?? []).forEach((entry) => {
+    const label =
+      resolveRecordValue(entry.label) ??
+      entry.id;
+    const url = resolveUrl(entry.url);
+
+    if (!label || !url) {
+      return;
+    }
+
+    links.push({
+      id: entry.id,
+      name: label,
+      url,
+      icon: entry.icon,
+      iconSvg: entry.iconSvg,
+    });
+  });
+
+  return links;
+})();
+
+const projectLinks = (siteConfig.projects ?? [])
+  .map((project) => {
+    if (!project?.url) {
+      return null;
+    }
+
+    const label =
+      project.label?.[lang] ??
+      project.label?.[DEFAULT_LOCALE] ??
+      project.label?.[siteConfig.defaultLanguage] ??
+      project.id;
+
+    if (!label) {
+      return null;
+    }
+
+    return {
+      id: project.id,
+      url: project.url,
+      label,
+      icon: project.icon,
+      iconSvg: project.iconSvg,
+    };
+  })
+  .filter((project): project is NonNullable<typeof project> => Boolean(project));
+
+const postsWithMetadata = await Promise.all(
+  posts
+    .filter(post => {
+      const slug = post.slug;
+      return slug.includes('my-developer-journey') || slug.includes('mi-camino-como-developer');
+    })
+    .map(async (post) => {
+      const category = getPostCategory(post);
+      const meta = siteConfig.categories[category];
+      const categoryLabel =
+        meta?.label?.[lang] ??
+        meta?.label?.[DEFAULT_LOCALE] ??
+        category;
+
+      const { Content } = await post.render();
+
+      return {
+        slug: post.slug,
+        title: post.data.h1 ?? post.data.title,
+        Content,
+        announcement: post.data.announcement,
+        category,
+        categoryLabel,
+        categoryIcon: meta?.icon ?? '📂',
+        date: formatDate(post.data.date, lang),
+        image: getPostImage(post),
+      };
+    })
+);
+---
+<Layout
+  title={title}
+  description={description}
+  keywords={keywords}
+>
+  <div class="landing-page">
+    <!-- Particles Background -->
+    <canvas id="particles-canvas" class="particles-canvas"></canvas>
+    
+    <!-- Hero Section -->
+    <section id="hero" class="landing-hero">
+      <div class="landing-container">
+        <div class="hero-content">
+          <div class="hero-card">
+            <h1 class="hero-title">{siteConfig.title[lang]}</h1>
+            <p class="hero-subtitle">{siteConfig.description[lang]}</p>
+            <div class="hero-actions">
+              <a href="#about" class="hero-btn hero-btn--primary">Acerca de</a>
+              <a href="#journey" class="hero-btn hero-btn--secondary">Mi Historia</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="landing-about">
+      <div class="landing-container">
+        <div class="about-card scroll-reveal fade-down">
+          <h2 class="section-title">
+            <span class="section-icon">📖</span> 
+            Acerca de este blog
+          </h2>
+          
+          <div class="about-card__content">
+            <h3 class="about-card__name">Caleb Calfulaf</h3>
+            
+            <div class="about-card__text">
+              <p>Bienvenido/a a mi blog personal desarrollado con Astro y Tailwind, donde comparto mi experiencia, proyectos y aprendizajes como ingeniero informático y desarrollador de software.</p>
+              
+              <p>Actualmente estoy en mi último semestre de Ingeniería en Informática en la Universidad Tecnológica Metropolitana (UTEM) y trabajo como Software Developer Jr en HF Solutions, enfocado principalmente en Flutter, desarrollo web e integración de servicios.</p>
+              
+              <p>Este espacio tiene como objetivo documentar mi camino profesional, mis proyectos y mis intereses en tecnología, especialmente desarrollo mobile, web y herramientas modernas para construir aplicaciones.</p>
+              
+              <div class="about-card__stack">
+                <h4>Stack del Proyecto</h4>
+                <ul>
+                  <li>Astro</li>
+                  <li>Tailwind</li>
+                  <li>TypeScript / JavaScript</li>
+                  <li>GitHub Pages</li>
+                </ul>
+              </div>
+              
+              <p class="about-card__note"><em>Este blog se encuentra en construcción continua.</em></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Journey Section (My Developer Journey) -->
+    {postsWithMetadata.length > 0 && (
+      <section id="journey" class="landing-journey">
+        <div class="landing-container">
+          <h2 class="section-title scroll-reveal fade-up">
+            <span class="section-icon">🚀</span> 
+            Mi Camino Como Developer
+          </h2>
+          
+          {postsWithMetadata.map((post) => (
+            <article class="journey-card scroll-reveal fade-left">
+              {post.image && (
+                <div class="journey-card__image">
+                  <img src={post.image} alt={post.title} loading="lazy" />
+                </div>
+              )}
+              
+              <div class="journey-card__content">
+                <div class="journey-card__header">
+                  <div class="journey-card__meta">
+                    <span class="journey-card__category">
+                      {post.categoryIcon} {post.categoryLabel}
+                    </span>
+                    <span class="journey-card__date">{post.date}</span>
+                  </div>
+                  <h3 class="journey-card__title">{post.title}</h3>
+                </div>
+                
+                <div class="journey-card__body text-block">
+                  <post.Content />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Profile Section -->
+    <section id="profile" class="landing-profile">
+      <div class="landing-container">
+        <h2 class="section-title scroll-reveal fade-up">
+          <span class="section-icon">👤</span> 
+          Sobre Mí
+        </h2>
+        
+        <div class="profile-layout">
+          <!-- Profile Card Compacta -->
+          <div class="profile-compact-card scroll-reveal fade-right">
+            <div class="profile-compact__avatar">
+              <img src={siteConfig.author.avatar} alt={t('name')} />
+            </div>
+            <div class="profile-compact__info">
+              <h3 class="profile-compact__name">{siteConfig.author.name[lang]}</h3>
+              <p class="profile-compact__bio">{siteConfig.author.bio[lang]}</p>
+              <p class="profile-compact__description">{t('ui.description')}</p>
+            </div>
+          </div>
+
+          <!-- Projects Carousel -->
+          {projectLinks.length > 0 && (
+            <div class="projects-card scroll-reveal fade-left">
+              <h3 class="card-title">
+                <span class="section-icon">🌟</span> Proyectos
+              </h3>
+              <div class="projects-carousel">
+                <div class="projects-carousel__track">
+                  {projectLinks.map((project) => (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="project-carousel-item"
+                    >
+                      <div class="project-carousel-item__icon">
+                        {project.iconSvg ? (
+                          <span class="icon" set:html={project.iconSvg}></span>
+                        ) : project.icon ? (
+                          <span class="icon">{project.icon}</span>
+                        ) : null}
+                      </div>
+                      <span class="project-carousel-item__label">{project.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <!-- Contact Links Card -->
+          <div class="contacts-card scroll-reveal fade-right">
+            <h3 class="card-title">
+              <span class="section-icon">📬</span> Contacto
+            </h3>
+            <div class="contacts-grid">
+              {contactLinks.map((link) => (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="contact-item"
+                >
+                  <span class="contact-item__icon">
+                    {link.iconSvg ? (
+                      <span set:html={link.iconSvg}></span>
+                    ) : link.icon ? (
+                      <span>{link.icon}</span>
+                    ) : null}
+                  </span>
+                  <span class="contact-item__label">{link.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+      <div class="landing-container">
+        <FooterCopy />
+      </div>
+    </footer>
+  </div>
+</Layout>
+
+<style>
+  /* Landing Page Container */
+  .landing-page {
+    width: 100%;
+    position: relative;
+  }
+
+  /* Particles Canvas */
+  .particles-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .landing-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Ensure all sections are above particles */
+  .landing-hero,
+  .landing-about,
+  .landing-journey,
+  .landing-profile,
+  .landing-footer {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hero Section */
+  .landing-hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--main-bg) 100%);
+    position: relative;
+  }
+
+  .hero-content {
+    text-align: center;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .hero-card {
+    background: var(--context-bg);
+    border-radius: var(--radius-lg);
+    padding: 3rem 2.5rem;
+    box-shadow: var(--shadow-card);
+    max-width: 700px;
+    margin: 0 auto;
+    transition: all 0.5s ease;
+    border: 2px solid transparent;
+  }
+
+  .hero-card:hover {
+    box-shadow: 0 16px 32px rgba(235, 134, 29, 0.2);
+    transform: translateY(-8px);
+    border-color: var(--highlight-color);
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--main-color);
+    line-height: 1.2;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    color: var(--text-color);
+    margin-bottom: 2.5rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .hero-btn {
+    padding: 1rem 2rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    display: inline-block;
+  }
+
+  .hero-btn--primary {
+    background: var(--highlight-color);
+    color: white;
+    box-shadow: 0 4px 12px rgba(235, 134, 29, 0.3);
+  }
+
+  .hero-btn--primary:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(235, 134, 29, 0.4);
+  }
+
+  .hero-btn--secondary {
+    background: var(--context-bg);
+    color: var(--main-color);
+    border: 2px solid var(--border-color);
+  }
+
+  .hero-btn--secondary:hover {
+    transform: translateY(-4px);
+    border-color: var(--highlight-color);
+    color: var(--highlight-color);
+  }
+
+  /* Section Styles */
+  .landing-about,
+  .landing-journey,
+  .landing-profile {
+    padding: 5rem 0;
+    background: var(--main-bg);
+  }
+
+  .landing-about {
+    background: var(--secondary-bg);
+  }
+
+  /* About Section */
+  .about-card {
+    background: var(--context-bg);
+    border-radius: var(--radius-lg);
+    padding: 3rem;
+    box-shadow: var(--shadow-card);
+    max-width: 900px;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+  }
+
+  .about-card:hover {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px);
+  }
+
+  .about-card__content {
+    margin-top: 2rem;
+  }
+
+  .about-card__name {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--highlight-color);
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .about-card__text {
+    line-height: 1.8;
+    color: var(--text-color);
+  }
+
+  .about-card__text p {
+    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+  }
+
+  .about-card__stack {
+    background: var(--secondary-bg);
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+    margin: 2rem 0;
+  }
+
+  .about-card__stack h4 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--main-color);
+    margin-bottom: 1rem;
+  }
+
+  .about-card__stack ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .about-card__stack li {
+    padding: 0.5rem 1rem;
+    background: var(--context-bg);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-weight: 500;
+    color: var(--secondary-color);
+    transition: all 0.5s ease;
+    animation: stackItemPulse 8s ease-in-out infinite;
+  }
+
+  .about-card__stack li:nth-child(1) {
+    animation-delay: 0s;
+  }
+
+  .about-card__stack li:nth-child(2) {
+    animation-delay: 2s;
+  }
+
+  .about-card__stack li:nth-child(3) {
+    animation-delay: 4s;
+  }
+
+  .about-card__stack li:nth-child(4) {
+    animation-delay: 6s;
+  }
+
+  .about-card__stack li:hover {
+    background: var(--highlight-color);
+    color: white;
+    transform: translateY(-2px) scale(1.05);
+    animation-play-state: paused;
+  }
+
+  @keyframes stackItemPulse {
+    0%, 100% {
+      background: var(--context-bg);
+      color: var(--secondary-color);
+      transform: scale(1);
+      box-shadow: none;
+    }
+    25% {
+      background: var(--highlight-color);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(235, 134, 29, 0.4);
+    }
+  }
+
+  .about-card__note {
+    font-size: 0.95rem;
+    color: var(--text-color);
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  /* Journey Section */
+  .journey-card {
+    background: var(--context-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 3rem;
+    transition: all 0.3s ease;
+  }
+
+  .journey-card:hover {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+  }
+
+  .journey-card__image {
+    width: 100%;
+    max-height: 400px;
+    overflow: hidden;
+  }
+
+  .journey-card__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .journey-card__content {
+    padding: 2.5rem;
+  }
+
+  .journey-card__header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  .journey-card__meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+  }
+
+  .journey-card__category {
+    background: var(--category-bg);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    color: var(--secondary-color);
+    font-weight: 500;
+  }
+
+  .journey-card__date {
+    display: flex;
+    align-items: center;
+    color: var(--text-color);
+    padding: 0.4rem 0;
+  }
+
+  .journey-card__title {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    color: var(--main-color);
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .journey-card__body {
+    line-height: 1.8;
+    color: var(--text-color);
+    font-size: 1.05rem;
+  }
+
+  .journey-card__body h1,
+  .journey-card__body h2,
+  .journey-card__body h3 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    color: var(--main-color);
+  }
+
+  .journey-card__body p {
+    margin-bottom: 1rem;
+  }
+
+  .journey-card__body ul,
+  .journey-card__body ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+  }
+
+  .journey-card__body li {
+    margin-bottom: 0.5rem;
+  }
+
+  .journey-card__body code {
+    background: var(--inline-code-bg);
+    color: var(--inline-code-color);
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.9em;
+  }
+
+  .journey-card__body pre {
+    background: var(--code-block-bg);
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    margin-bottom: 1rem;
+  }
+
+  .journey-card__body blockquote {
+    border-left: 4px solid var(--highlight-color);
+    padding-left: 1.5rem;
+    margin: 1.5rem 0;
+    font-style: italic;
+    color: var(--text-color-highlight);
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 3rem;
+    text-align: center;
+    color: var(--main-color);
+  }
+
+  .section-icon {
+    font-family: 'Noto Color Emoji', sans-serif;
+    margin-right: 0.5rem;
+  }
+
+  /* Profile Section */
+  .profile-layout {
+    display: grid;
+    gap: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  /* Profile Compact Card */
+  .profile-compact-card {
+    background: var(--context-bg);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+  }
+
+  .profile-compact__avatar {
+    flex-shrink: 0;
+  }
+
+  .profile-compact__avatar img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--highlight-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .profile-compact__info {
+    flex: 1;
+  }
+
+  .profile-compact__name {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--main-color);
+  }
+
+  .profile-compact__bio {
+    line-height: 1.7;
+    color: var(--text-color);
+    font-size: 1.05rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .profile-compact__description {
+    line-height: 1.6;
+    color: var(--text-color-highlight);
+    font-size: 0.95rem;
+  }
+
+  /* Projects Card with Carousel */
+  .projects-card,
+  .contacts-card {
+    background: var(--context-bg);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--main-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .projects-carousel {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--highlight-color) var(--secondary-bg);
+  }
+
+  .projects-carousel::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .projects-carousel::-webkit-scrollbar-track {
+    background: var(--secondary-bg);
+    border-radius: 4px;
+  }
+
+  .projects-carousel::-webkit-scrollbar-thumb {
+    background: var(--highlight-color);
+    border-radius: 4px;
+  }
+
+  .projects-carousel__track {
+    display: flex;
+    gap: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .project-carousel-item {
+    flex: 0 0 auto;
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem 1rem;
+    background: var(--secondary-bg);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--main-color);
+    transition: all 0.5s ease;
+    border: 2px solid transparent;
+    text-align: center;
+    animation: projectItemPulse 12s ease-in-out infinite;
+  }
+
+  .project-carousel-item:nth-child(1) {
+    animation-delay: 0s;
+  }
+
+  .project-carousel-item:nth-child(2) {
+    animation-delay: 2s;
+  }
+
+  .project-carousel-item:nth-child(3) {
+    animation-delay: 4s;
+  }
+
+  .project-carousel-item:nth-child(4) {
+    animation-delay: 6s;
+  }
+
+  .project-carousel-item:nth-child(5) {
+    animation-delay: 8s;
+  }
+
+  .project-carousel-item:nth-child(6) {
+    animation-delay: 10s;
+  }
+
+  .project-carousel-item:hover {
+    transform: translateY(-8px) scale(1.05);
+    border-color: var(--highlight-color);
+    box-shadow: 0 12px 24px rgba(235, 134, 29, 0.3);
+    animation-play-state: paused;
+  }
+
+  @keyframes projectItemPulse {
+    0%, 100% {
+      transform: translateY(0);
+      border-color: transparent;
+      box-shadow: none;
+    }
+    16.66% {
+      transform: translateY(-6px) scale(1.05);
+      border-color: var(--highlight-color);
+      box-shadow: 0 12px 24px rgba(235, 134, 29, 0.3);
+    }
+  }
+
+  .project-carousel-item__icon {
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .project-carousel-item__label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    word-wrap: break-word;
+  }
+
+  /* Contacts Grid */
+  .contacts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--secondary-bg);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--main-color);
+    transition: all 0.5s ease;
+    border: 2px solid transparent;
+    animation: contactItemPulse 10s ease-in-out infinite;
+  }
+
+  .contact-item:nth-child(1) {
+    animation-delay: 0s;
+  }
+
+  .contact-item:nth-child(2) {
+    animation-delay: 2s;
+  }
+
+  .contact-item:nth-child(3) {
+    animation-delay: 4s;
+  }
+
+  .contact-item:nth-child(4) {
+    animation-delay: 6s;
+  }
+
+  .contact-item:nth-child(5) {
+    animation-delay: 8s;
+  }
+
+  .contact-item:hover {
+    border-color: var(--highlight-color);
+    transform: translateX(8px) scale(1.02);
+    box-shadow: 0 6px 16px rgba(235, 134, 29, 0.25);
+    animation-play-state: paused;
+  }
+
+  @keyframes contactItemPulse {
+    0%, 100% {
+      transform: translateX(0);
+      border-color: transparent;
+      box-shadow: none;
+    }
+    20% {
+      transform: translateX(6px) scale(1.02);
+      border-color: var(--highlight-color);
+      box-shadow: 0 6px 16px rgba(235, 134, 29, 0.25);
+    }
+  }
+
+  .contact-item__icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .contact-item__label {
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  /* Footer */
+  .landing-footer {
+    padding: 2rem 0;
+    background: var(--secondary-bg);
+    text-align: center;
+    border-top: 1px solid var(--border-color);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fadeInRight {
+    from {
+      opacity: 0;
+      transform: translateX(50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Scroll reveal classes */
+  .scroll-reveal {
+    opacity: 0;
+  }
+
+  .scroll-reveal.revealed {
+    animation-duration: 0.8s;
+    animation-fill-mode: both;
+    animation-timing-function: ease-out;
+  }
+
+  .scroll-reveal.fade-up.revealed {
+    animation-name: fadeInUp;
+  }
+
+  .scroll-reveal.fade-left.revealed {
+    animation-name: fadeInLeft;
+  }
+
+  .scroll-reveal.fade-right.revealed {
+    animation-name: fadeInRight;
+  }
+
+  .scroll-reveal.fade-down.revealed {
+    animation-name: fadeInDown;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .landing-container {
+      padding: 0 1rem;
+    }
+
+    .hero-card {
+      padding: 2.5rem 2rem;
+    }
+
+    .about-card {
+      padding: 2rem 1.5rem;
+    }
+
+    .about-card__stack ul {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+
+    .journey-card__content {
+      padding: 1.5rem;
+    }
+
+    .journey-card__body {
+      font-size: 1rem;
+    }
+
+    .profile-compact-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .profile-compact__avatar img {
+      width: 100px;
+      height: 100px;
+    }
+
+    .profile-compact__name {
+      font-size: 1.5rem;
+    }
+
+    .projects-card,
+    .contacts-card {
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+    }
+
+    .project-carousel-item {
+      width: 140px;
+    }
+
+    .contacts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-card {
+      padding: 2rem 1.5rem;
+    }
+
+    .about-card {
+      padding: 1.5rem 1rem;
+    }
+
+    .about-card__name {
+      font-size: 1.5rem;
+    }
+
+    .about-card__text p {
+      font-size: 1rem;
+    }
+
+    .about-card__stack ul {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-compact__avatar img {
+      width: 80px;
+      height: 80px;
+    }
+
+    .journey-card__content {
+      padding: 1rem;
+    }
+
+    .projects-card,
+    .contacts-card {
+      padding: 1rem;
+    }
+  }
+</style>
+
+<script>
+  // Smooth scroll for anchor links
+  document.addEventListener('DOMContentLoaded', () => {
+    const links = document.querySelectorAll('a[href^="#"]');
+    
+    links.forEach(link => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        if (!href || href === '#') return;
+        
+        e.preventDefault();
+        const target = document.querySelector(href);
+        
+        if (target) {
+          const headerOffset = 60;
+          const elementPosition = target.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+          
+          // Update URL
+          history.pushState(null, '', href);
+        }
+      });
+    });
+    
+    // Handle initial hash
+    if (window.location.hash) {
+      setTimeout(() => {
+        const target = document.querySelector(window.location.hash);
+        if (target) {
+          const headerOffset = 60;
+          const elementPosition = target.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+        }
+      }, 100);
+    }
+
+    // Scroll Reveal Animation
+    const scrollRevealElements = document.querySelectorAll('.scroll-reveal');
+    
+    const scrollRevealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          // Optionally unobserve after revealing
+          scrollRevealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px'
+    });
+
+    scrollRevealElements.forEach((el) => {
+      scrollRevealObserver.observe(el);
+    });
+
+    // Particles Animation
+    const canvas = document.getElementById('particles-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    canvas.width = window.innerWidth;
+    canvas.height = document.documentElement.scrollHeight;
+
+    const particlesArray: Particle[] = [];
+    const numberOfParticles = 400;
+    const mouse = {
+      x: null as number | null,
+      y: null as number | null,
+      radius: 150
+    };
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.x;
+      mouse.y = e.y + window.scrollY;
+    });
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = document.documentElement.scrollHeight;
+      init();
+    });
+
+    // Update canvas height on scroll
+    let lastHeight = document.documentElement.scrollHeight;
+    setInterval(() => {
+      const currentHeight = document.documentElement.scrollHeight;
+      if (currentHeight !== lastHeight) {
+        canvas.height = currentHeight;
+        lastHeight = currentHeight;
+      }
+    }, 1000);
+
+    class Particle {
+      x: number;
+      y: number;
+      directionX: number;
+      directionY: number;
+      size: number;
+      color: string;
+      baseX: number;
+      baseY: number;
+
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.directionX = Math.random() * 2 - 1;
+        this.directionY = Math.random() * 2 - 1;
+        this.size = Math.random() * 3 + 1;
+        this.color = 'rgba(235, 134, 29, 0.5)';
+        this.baseX = this.x;
+        this.baseY = this.y;
+      }
+
+      draw() {
+        if (!ctx) return;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      update() {
+        if (this.x > canvas.width || this.x < 0) {
+          this.directionX = -this.directionX;
+        }
+        if (this.y > canvas.height || this.y < 0) {
+          this.directionY = -this.directionY;
+        }
+
+        // Mouse interaction
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          
+          if (distance < mouse.radius) {
+            const force = (mouse.radius - distance) / mouse.radius;
+            const forceDirectionX = dx / distance;
+            const forceDirectionY = dy / distance;
+            
+            this.x -= forceDirectionX * force * 10;
+            this.y -= forceDirectionY * force * 10;
+          } else {
+            // Return to base position smoothly
+            if (this.x !== this.baseX) {
+              const dx = this.baseX - this.x;
+              this.x += dx * 0.02;
+            }
+            if (this.y !== this.baseY) {
+              const dy = this.baseY - this.y;
+              this.y += dy * 0.02;
+            }
+          }
+        }
+
+        this.x += this.directionX * 0.5;
+        this.y += this.directionY * 0.5;
+
+        // Update base position
+        this.baseX += this.directionX * 0.5;
+        this.baseY += this.directionY * 0.5;
+
+        if (this.baseX > canvas.width || this.baseX < 0) {
+          this.directionX = -this.directionX;
+        }
+        if (this.baseY > canvas.height || this.baseY < 0) {
+          this.directionY = -this.directionY;
+        }
+
+        this.draw();
+      }
+    }
+
+    function init() {
+      particlesArray.length = 0;
+      for (let i = 0; i < numberOfParticles; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    function connect() {
+      if (!ctx) return;
+      for (let a = 0; a < particlesArray.length; a++) {
+        for (let b = a; b < particlesArray.length; b++) {
+          const dx = particlesArray[a].x - particlesArray[b].x;
+          const dy = particlesArray[a].y - particlesArray[b].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < 120) {
+            const opacity = 1 - distance / 120;
+            ctx.strokeStyle = `rgba(235, 134, 29, ${opacity * 0.2})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+      }
+      
+      connect();
+      requestAnimationFrame(animate);
+    }
+
+    init();
+    animate();
+  });
+</script>

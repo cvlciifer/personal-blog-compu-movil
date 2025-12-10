@@ -1,21 +1,29 @@
 ---
-import PostsList from '@layouts/PostsList.astro';
+import LandingPage from '@layouts/LandingPage.astro';
 import siteConfig from '@config/site';
 import { getPosts, type PostEntry } from '@lib/content';
 import { DEFAULT_LOCALE } from '@lib/language';
+import type { Page } from 'astro';
 
-export async function getStaticPaths({ paginate }) {
+export async function getStaticPaths() {
   const posts = await getPosts({ lang: DEFAULT_LOCALE });
-  return paginate(posts, { pageSize: siteConfig.postsPerPage });
+  
+  // Solo generamos la página principal
+  return [{
+    params: { page: undefined },
+    props: { posts }
+  }];
 }
 
-const { page } = Astro.props;
-const posts = page.data as PostEntry[];
+interface Props {
+  posts: PostEntry[];
+}
+
+const { posts } = Astro.props;
 const lang = DEFAULT_LOCALE;
 ---
-<PostsList
+<LandingPage
   title={`${siteConfig.title[lang]} — ${siteConfig.description[lang]}`}
   description={siteConfig.author.bio[lang]}
   posts={posts}
-  page={page}
 />

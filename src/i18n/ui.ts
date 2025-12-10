@@ -36,6 +36,10 @@ const fallbackTexts: UiDictionary = {
   'ui.ai_warning': 'El contenido de este material está escrito o traducido con IA',
   'ui.contents': 'Contenido',
   'ui.all_posts': 'Todos los Posts',
+  'ui.view_posts': 'Ver Posts',
+  'ui.view_profile': 'Ver Perfil',
+  'ui.back_to_posts': 'Volver a Posts',
+  'ui.description': 'Bienvenido/a a mi blog personal desarrollado con Astro y Tailwind, donde comparto mi experiencia, proyectos y aprendizajes como ingeniero informático y desarrollador de software. Este espacio tiene como objetivo documentar mi camino profesional, mis proyectos y mis intereses en tecnología, especialmente desarrollo mobile, web y herramientas modernas para construir aplicaciones.',
 };
 
 const getLocalizedValue = <T>(

@@ -1,12 +1,5 @@
 ---
 import LanguageSwitcher from '@components/LanguageSwitcher.astro';
-import NavLinks from '@components/layout/NavLinks.astro';
-
-type NavItem = {
-  id: string;
-  href: string;
-  label: string;
-};
 
 type LanguageOption = {
   code: string;
@@ -21,9 +14,9 @@ export interface Props {
   lang: string;
   siteTitle: string;
   homeHref: string;
-  navItems: NavItem[];
+  navItems?: any[];
   languageOptions: LanguageOption[];
-  showSearch: boolean;
+  showSearch?: boolean;
   enableDarkMode: boolean;
 }
 
@@ -31,15 +24,13 @@ const {
   lang,
   siteTitle,
   homeHref,
-  navItems,
   languageOptions,
-  showSearch,
   enableDarkMode,
 } = Astro.props;
 ---
 <header class="header">
   <div class="cont flex">
-    <div class="header__text-logo"><a href={homeHref} class="header__text-logo">{siteTitle}</a></div>
+    <div class="header__text-logo"><a href="#hero" class="header__text-logo">{siteTitle}</a></div>
     <div class="header__nav">
       {enableDarkMode && (
         <button type="button" class="header__theme-mode-switcher theme-mode-switcher" data-mode="light">
@@ -47,11 +38,9 @@ const {
           <span class="theme-mode-switcher__icon icon-light">☀️</span>
         </button>
       )}
-      <NavLinks navItems={navItems} />
-      <LanguageSwitcher lang={lang} options={languageOptions} />
-      <button type="button" class="header__menu-toggle" aria-label="Toggle menu">
-        <span class="header__menu-icon">☰</span>
-      </button>
+      <a href="#about" class="header__link">Acerca de</a>
+      <a href="#journey" class="header__link">Historia</a>
+      <a href="#profile" class="header__link">Perfil</a>
     </div>
   </div>
 </header>
