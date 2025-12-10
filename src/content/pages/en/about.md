@@ -1,35 +1,23 @@
 ---
 title: About | Morethan Log
-h1: About This Blog
+h1: Acerca de este blog
 ---
-Welcome to Morethan Log - a modern static blog template built with Astro.
+Caleb Calfulaf
 
-This template is inspired by the popular [morethan-log](https://github.com/morethanmin/morethan-log) Next.js template, but rebuilt from the ground up for Astro.
+Bienvenido/a a mi blog personal desarrollado con Astro y Tailwind, donde comparto mi experiencia, proyectos y aprendizajes como ingeniero informático y desarrollador de software.
 
-## Features
+Actualmente estoy en mi último semestre de Ingeniería en Informática en la Universidad Tecnológica Metropolitana (UTEM) y trabajo como Software Developer Jr en HF Solutions, enfocado principalmente en Flutter, desarrollo web e integración de servicios.
 
-- 🚀 Built with Astro for blazing-fast performance
-- 🌐 Full i18n support (English and Russian by default)
-- 📱 Responsive design that works on all devices
-- 🎨 Clean and modern UI
-- 📝 Markdown support for easy content creation
-- 🔍 Built-in search functionality
-- 📊 SEO optimized
-- 🌙 Dark mode support
+Este espacio tiene como objetivo documentar mi camino profesional, mis proyectos y mis intereses en tecnología, especialmente desarrollo mobile, web y herramientas modernas para construir aplicaciones.
 
-## Getting Started
+## Stack del Proyecto
 
-1. Fork this repository
-2. Update `src/config/site.ts` with your information
-3. Replace demo content with your own
-4. Deploy to your favorite hosting platform
+- Astro
 
-## Tech Stack
+- Tailwind
 
-- **Framework**: Astro
-- **Language**: TypeScript/JavaScript
-- **Styling**: CSS
-- **Version Control**: Git
-- **Deployment**: Netlify/Vercel
+- TypeScript / JavaScript
 
-Feel free to customize this template to match your needs!
+- GitHub Pages
+
+Este blog se encuentra en construcción continua.

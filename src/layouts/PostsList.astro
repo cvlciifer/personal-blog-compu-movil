@@ -25,6 +25,23 @@ import {
   useTranslatedPath,
 } from '@i18n/utils';
 
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  categoryId?: string;
+  posts: PostEntry[];
+  page: {
+    currentPage: number;
+    lastPage: number;
+    url: {
+      current: string;
+      prev?: string;
+      next?: string;
+    };
+  };
+}
+
 const {
   title,
   description,
@@ -32,19 +49,6 @@ const {
   categoryId,
   posts,
   page,
-}: {
-  title?: string;
-  description?: string;
-  keywords?: string;
-  categoryId?: string;
-  posts: PostEntry[];
-  page: {
-    url: {
-      current: string;
-      prev?: string;
-      next?: string;
-    };
-  };
 } = Astro.props;
 
 const lang = getLangFromUrl(Astro.url);
@@ -269,10 +273,6 @@ if (defaultAlternate) {
 >
   <div class="content">
     <aside class="aside aside--left">
-      <div class="tags tags--desktop">
-        <div class="tags__top"><span class="icon">🏷️</span> {t('ui.categories')}</div>
-        <CategoriesList />
-      </div>
     </aside>
 
     <div class="content-center">
@@ -287,11 +287,6 @@ if (defaultAlternate) {
         />
       </form>
       <div id="search-results" style="display: none;"></div>
-
-      <div class="tags tags--mob">
-        <div class="tags__top"><span class="icon">🏷️</span> {t('ui.categories')}</div>
-        <CategoriesList />
-      </div>
 
       <div class="filter">
         <div class="filter__categories categories">

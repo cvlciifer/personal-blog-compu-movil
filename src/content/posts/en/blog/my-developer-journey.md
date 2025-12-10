@@ -4,72 +4,57 @@ h1: My Developer Journey
 description: >-
   A personal story of growth, challenges, and victories in the world of software
   development.
-date: '2024-03-15'
+date: '2025-12-10'
 ---
-![My Developer Journey](/img/posts/placeholder.svg)
-Every developer has a unique journey. Here's mine - from writing my first "Hello World" to building production applications.
+Cada desarrollador sigue un camino diferente; este es el mío, desde mis primeras líneas de código hasta trabajar profesionalmente construyendo aplicaciones reales.
 
-## 🌱 The Beginning
+## 🌱 Cómo comenzó todo
 
-Like many developers, I started with curiosity. What makes websites work? How do apps know what to do? These questions led me down the rabbit hole of programming.
+Mi interés por la informática comenzó con la curiosidad de entender cómo se construyen las aplicaciones y cómo funciona realmente la tecnología que usamos a diario. Eso me llevó a estudiar la carrera y comenzar a programar por mi cuenta.
 
-## 👣 First Steps
+## 👣 Primeros pasos
 
-My journey began with:
+Mis primeras herramientas fueron:
 
-- **HTML & CSS**: Building static websites
-- **JavaScript**: Adding interactivity
-- **Git**: Learning version control (after losing code once too often!)
+- HTML y CSS para crear sitios simples
 
-## 📈 The Learning Curve
+- JavaScript para agregar interactividad
 
-The path wasn't always smooth:
+- Git para trabajar de forma colaborativa
 
-### ⚠️ Challenges Faced
+Con el tiempo fui ampliando mi enfoque hacia Flutter, Firebase, administración de hosting, y trabajo en entornos profesionales.
 
-1. **Tutorial Hell**: Watching endless tutorials without building
-2. **Imposter Syndrome**: Feeling like everyone else knew more
-3. **Technology Overload**: So many frameworks, so little time
 
-### 💡 Breakthrough Moments
+## Lo más valioso que he aprendido
 
-- Building my first complete project
-- Getting my first pull request merged
-- Helping someone else solve a coding problem
+🛠️ 1. Practicar es más importante que saber teoría
 
-## 🧠 Key Lessons Learned
+Aprendí mucho más creando proyectos reales que viendo cientos de tutoriales.
 
-### 🛠️ 1. Build, Don't Just Learn
+💪 2. Los errores son parte del proceso
 
-Theory is important, but nothing beats hands-on experience. Start building projects, even if they're simple.
+Programar es resolver problemas constantemente.
 
-### 💪 2. Embrace the Struggle
+🤝 3. El ecosistema importa
 
-Debugging for hours? That's normal. Every error is a learning opportunity.
+Aprender de otros y compartir conocimiento te abre puertas.
 
-### 🤝 3. Community Matters
+## 🚀 Mirando hacia adelante
 
-Join communities, ask questions, and share knowledge. We're all learning together.
+Hoy estoy terminando mi carrera en la UTEM, trabajando como Software Developer Jr y desarrollando proyectos personales. Quiero seguir especializándome en desarrollo mobile y tecnologías modernas.
 
-## 🧰 Tools That Changed Everything
+## 🧭 consejos para los que estan empezando
 
-- **VS Code**: The editor that just works
-- **Chrome DevTools**: Debugging made easier
-- **Stack Overflow**: The answer to (almost) everything
+- empieza hoy
 
-## 🚀 Looking Forward
+- crea proyectos pequeños
 
-The journey continues. New technologies emerge, best practices evolve, and there's always more to learn.
+- aprende de otros
 
-## 🧭 Advice for Beginners
+- pregunta sin miedo
 
-1. **Start Today**: The best time to start was yesterday, the second best is now
-2. **Be Consistent**: 30 minutes daily beats 5 hours once a week
-3. **Build Projects**: Theory without practice is just trivia
-4. **Share Your Work**: Document your learning publicly
+- Todos comenzamos desde cero — y cada paso cuenta.
 
-Remember, every expert was once a beginner. Your journey is unique, embrace it!
 
 ---
 
-*What's your developer story? Share it and inspire others!*

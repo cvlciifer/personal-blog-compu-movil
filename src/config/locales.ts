@@ -13,21 +13,10 @@ const LOCALE_DEFINITIONS = [
   {
     code: 'en',
     label: 'English',
-    nativeLabel: 'English',
     langTag: 'en',
     ogLocale: 'en',
-    flag: '🇬🇧',
     dir: 'ltr',
     isDefault: true,
-  },
-  {
-    code: 'ru',
-    label: 'Russian',
-    nativeLabel: 'Русский',
-    langTag: 'ru',
-    ogLocale: 'ru',
-    flag: '🇷🇺',
-    dir: 'ltr',
   },
 ] as const satisfies readonly LocaleDefinition[];
 
